@@ -1,0 +1,1897 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الامتحان التفاعلي في JavaScript</title>
+<style>
+  :root {
+    --primary: #1a4d2e;
+    --primary-light: #2d6a4f;
+    --accent: #d4a373;
+    --gold: #c99a2e;
+    --bg: #f4f7f5;
+    --card: #ffffff;
+    --text: #1f2937;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --success: #15803d;
+    --success-bg: #dcfce7;
+    --danger: #b91c1c;
+    --danger-bg: #fee2e2;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    padding-bottom: 60px;
+  }
+  header {
+    background: linear-gradient(135deg, #12372a 0%, #1a4d2e 60%, #2d6a4f 100%);
+    color: #fff;
+    padding: 24px 16px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.12);
+    border-bottom: 4px solid var(--gold);
+  }
+  .header-container {
+    max-width: 1050px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+  .teacher-card {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    background: rgba(255,255,255,0.1);
+    padding: 12px 20px;
+    border-radius: 16px;
+    border: 1px solid rgba(255,255,255,0.2);
+    backdrop-filter: blur(4px);
+  }
+  .teacher-img {
+    width: 88px;
+    height: 88px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid var(--gold);
+    background: #fff;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--primary);
+    font-weight: bold;
+    font-size: 1.5rem;
+    flex: 0 0 auto;
+  }
+  .teacher-info h1 {
+    font-size: 1.45rem;
+    color: #fff;
+    margin-bottom: 2px;
+  }
+  .teacher-info .title-badge {
+    display: inline-block;
+    background: var(--gold);
+    color: #12372a;
+    font-weight: bold;
+    font-size: 0.9rem;
+    padding: 2px 12px;
+    border-radius: 20px;
+    margin-bottom: 4px;
+  }
+  .teacher-info p {
+    font-size: 0.9rem;
+    color: #e2e8f0;
+  }
+  .exam-meta { text-align: left; }
+  .exam-meta h2 {
+    font-size: 1.25rem;
+    color: #fde68a;
+    margin-bottom: 6px;
+  }
+  .exam-meta p {
+    font-size: 0.92rem;
+    color: #f1f5f9;
+  }
+  .container {
+    max-width: 1050px;
+    margin: 22px auto;
+    padding: 0 16px;
+  }
+  .student-bar {
+    background: var(--card);
+    padding: 16px 20px;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    border-right: 5px solid var(--primary);
+  }
+  .student-inputs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    flex: 1;
+  }
+  .student-inputs input {
+    padding: 10px 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-family: inherit;
+    min-width: 220px;
+  }
+  .stats-pill {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    font-weight: bold;
+    font-size: 0.95rem;
+    align-items: center;
+  }
+  .pill {
+    background: #eef2ff;
+    color: #1e3a8a;
+    padding: 8px 14px;
+    border-radius: 8px;
+  }
+  .pill.timer {
+    background: #ecfdf5;
+    color: #065f46;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.5px;
+    border: 1.5px solid #a7f3d0;
+  }
+  .pill.timer.warn {
+    background: #fff7ed;
+    color: #9a3412;
+    border-color: #fdba74;
+  }
+  .pill.timer.danger {
+    background: var(--danger-bg);
+    color: var(--danger);
+    border-color: #fca5a5;
+    animation: pulse 1s infinite;
+  }
+  /* بعد التصحيح الوقت بيتوقف: الشكل بيبقى رمادي هادي ومفيش نبض */
+  .pill.timer.stopped {
+    background: #f3f4f6;
+    color: #374151;
+    border-color: #d1d5db;
+    animation: none;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.55; }
+  }
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .tab-btn {
+    background: var(--card);
+    border: 2px solid var(--border);
+    padding: 14px 10px;
+    border-radius: 12px;
+    font-size: 1.05rem;
+    font-weight: bold;
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    font-family: inherit;
+  }
+  .tab-btn span.sub {
+    font-size: 0.85rem;
+    font-weight: normal;
+    color: var(--muted);
+  }
+  .tab-btn.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+    box-shadow: 0 4px 12px rgba(26,77,46,0.25);
+  }
+  .tab-btn.active span.sub { color: #fde68a; }
+  .controls-bar {
+    background: var(--card);
+    padding: 14px 18px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+  }
+  .btn {
+    padding: 10px 18px;
+    border: none;
+    border-radius: 8px;
+    font-weight: bold;
+    font-size: 0.95rem;
+    cursor: pointer;
+    font-family: inherit;
+    transition: 0.2s;
+  }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-light); }
+  .btn-gold { background: var(--gold); color: #12372a; }
+  .btn-gold:hover { filter: brightness(1.05); }
+  .btn-outline { background: #fff; border: 1.5px solid #cbd5e1; color: var(--text); }
+  .btn-outline:hover { background: #f1f5f9; }
+  .btn-danger { background: #fee2e2; color: #991b1b; }
+  .btn-danger:hover { background: #fecaca; }
+  .passage-box {
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-right: 5px solid var(--gold);
+    padding: 16px 20px;
+    border-radius: 10px;
+    margin: 22px 0 14px;
+  }
+  .passage-box h4 {
+    color: #92400e;
+    margin-bottom: 6px;
+    font-size: 1.02rem;
+  }
+  .passage-box p {
+    color: #1f2937;
+    font-size: 1rem;
+    white-space: pre-line;
+  }
+  .code-block {
+    background: #0f172a;
+    color: #e2e8f0;
+    direction: ltr;
+    text-align: left;
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 0.92rem;
+    line-height: 1.6;
+    padding: 12px 16px;
+    border-radius: 10px;
+    overflow-x: auto;
+    white-space: pre;
+    margin: 0 0 12px;
+  }
+  .q-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 20px;
+    margin-bottom: 14px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.03);
+    transition: border-color 0.2s;
+  }
+  .q-card.correct-card { border-color: var(--success); border-right: 5px solid var(--success); }
+  .q-card.wrong-card { border-color: var(--danger); border-right: 5px solid var(--danger); }
+  .q-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .q-title {
+    font-weight: bold;
+    font-size: 1.05rem;
+    color: #111827;
+  }
+  .q-title code {
+    direction: ltr;
+    unicode-bidi: isolate;
+    font-family: 'Consolas', 'Courier New', monospace;
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    padding: 1px 6px;
+    border-radius: 5px;
+    font-size: 0.95em;
+  }
+  .q-num {
+    display: inline-block;
+    background: var(--primary);
+    color: #fff;
+    padding: 2px 10px;
+    border-radius: 6px;
+    font-size: 0.88rem;
+    margin-left: 8px;
+  }
+  .options-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 10px;
+  }
+  .opt-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border: 1.5px solid #d1d5db;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+    background: #fafafa;
+  }
+  .opt-label:hover {
+    border-color: var(--primary);
+    background: #f0fdf4;
+  }
+  .opt-label input[type="radio"] {
+    accent-color: var(--primary);
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+    flex: 0 0 auto;
+  }
+  .opt-label > span {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .opt-label code {
+    margin: 0 4px;
+    direction: ltr;
+    unicode-bidi: embed;
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 0.95rem;
+  }
+  .opt-label.selected {
+    border-color: var(--primary);
+    background: #ecfdf5;
+    font-weight: bold;
+  }
+  .opt-label.is-correct {
+    border-color: var(--success) !important;
+    background: var(--success-bg) !important;
+    color: #14532d;
+    font-weight: bold;
+  }
+  .opt-label.is-wrong {
+    border-color: var(--danger) !important;
+    background: var(--danger-bg) !important;
+    color: #7f1d1d;
+    text-decoration: line-through;
+  }
+  .feedback-line {
+    margin-top: 10px;
+    font-size: 0.92rem;
+    font-weight: bold;
+  }
+  .result-modal {
+    background: #fff;
+    border: 2px solid var(--gold);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    display: none;
+  }
+  .timeup-banner {
+    background: var(--danger-bg);
+    color: #7f1d1d;
+    border: 1px solid #fca5a5;
+    border-radius: 10px;
+    padding: 10px 16px;
+    font-weight: bold;
+    margin-bottom: 16px;
+  }
+  .result-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 14px;
+    margin-top: 16px;
+  }
+  .score-box {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 14px;
+    text-align: center;
+  }
+  .score-box h5 { color: var(--muted); margin-bottom: 6px; font-size: 0.95rem; }
+  .score-box .num {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: var(--primary);
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
+  /* الأرقام والكسور تفضل بترتيبها الصح جوه النص العربي */
+  .ltr-num { direction: ltr; unicode-bidi: isolate; display: inline-block; }
+  footer {
+    text-align: center;
+    margin-top: 40px;
+    color: var(--muted);
+    font-size: 0.92rem;
+  }
+  @media (max-width: 650px) {
+    .tabs { grid-template-columns: 1fr; }
+    .teacher-card { width: 100%; }
+  }
+
+  /* ===== إضافات اختبار Test 1: صندوق الناتج، كود الاختيارات، وشرح «ليه» ===== */
+  .options-grid.code-opts { grid-template-columns: 1fr; }
+  .options-grid.code-opts .opt-label { align-items: flex-start; }
+  .options-grid.code-opts .opt-body { text-align: right; }
+  .options-grid.code-opts .opt-label.is-wrong { text-decoration: none; }
+  .opt-label > .opt-body {
+    display: block;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .opt-letter {
+    display: inline-block;
+    flex: 0 0 auto;
+    min-width: 34px;
+    text-align: center;
+  }
+  .opt-code {
+    display: inline-block;
+    direction: ltr;
+    text-align: left;
+    unicode-bidi: isolate;
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 0.92rem;
+    line-height: 1.55;
+    white-space: pre;
+    margin: 4px 0 0;
+    padding: 0;
+    background: transparent;
+    color: inherit;
+    overflow-x: auto;
+    max-width: 100%;
+  }
+  .opt-line {
+    display: block;
+    direction: inherit;
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+  .out-box {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    background: #eff6ff;
+    border: 1.5px solid #bfdbfe;
+    border-right: 5px solid #1d4ed8;
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin-bottom: 12px;
+  }
+  .out-label {
+    font-weight: bold;
+    color: #1e3a8a;
+    white-space: nowrap;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    text-align: center;
+  }
+  .out-lines { flex: 1; }
+  .out-line {
+    display: block;
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+  .why-box {
+    margin-top: 10px;
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-right: 5px solid var(--gold);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 0.95rem;
+    color: #1f2937;
+  }
+  .why-title {
+    font-weight: bold;
+    color: #92400e;
+    background: #fef3c7;
+    border: 1px solid #fcd34d;
+    border-radius: 6px;
+    padding: 1px 8px;
+    margin-left: 4px;
+    font-size: 0.9rem;
+  }
+  .why-box code {
+    direction: ltr;
+    unicode-bidi: isolate;
+    display: inline-block;
+    font-family: 'Consolas', 'Courier New', monospace;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    padding: 0 5px;
+    border-radius: 5px;
+    font-size: 0.92em;
+  }
+
+  /* منع أي كود طويل من تكبير الصفحة أفقياً على الموبايل */
+  .options-grid.code-opts { grid-template-columns: minmax(0, 1fr); }
+  .options-grid.code-opts .opt-label { min-width: 0; }
+  .options-grid.code-opts .opt-body { min-width: 0; }
+  /* على الشاشة الضيقة سطر الكود الطويل يلتف بدل ما يتقطع */
+  .options-grid.code-opts .opt-code { white-space: pre-wrap; overflow-wrap: break-word; }
+
+  /* ===== نسخة السؤال الواحد: شريط ثابت، تنقل، وتنبيه الأسئلة غير المحلولة ===== */
+  .sticky-bar {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    background: #ffffff;
+    border-bottom: 2px solid var(--primary);
+    box-shadow: 0 3px 12px rgba(0,0,0,0.10);
+  }
+  .sticky-inner {
+    max-width: 1050px;
+    margin: 0 auto;
+    padding: 8px 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .sticky-inner .pill { padding: 6px 12px; font-size: 0.9rem; }
+  .sticky-inner .pill.timer { font-size: 1rem; font-weight: bold; }
+  .sticky-spacer { flex: 1 1 auto; }
+  .btn-small { padding: 7px 14px; font-size: 0.88rem; }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .progress-track { height: 5px; background: #e5e7eb; overflow: hidden; }
+  .progress-fill {
+    height: 100%;
+    width: 0;
+    background: linear-gradient(90deg, var(--primary) 0%, var(--gold) 100%);
+    transition: width 0.35s ease;
+  }
+  .nav-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-bottom: 16px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+  }
+  .nav-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .nav-head strong { font-size: 0.98rem; }
+  .nav-hint {
+    color: var(--success);
+    font-weight: bold;
+    font-size: 0.88rem;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .q-nav { display: flex; flex-wrap: wrap; gap: 7px; }
+  .qnav-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 9px;
+    border: 1.5px solid #cbd5e1;
+    background: #fff;
+    color: var(--text);
+    font-weight: bold;
+    font-family: inherit;
+    font-size: 0.95rem;
+    cursor: pointer;
+    font-variant-numeric: tabular-nums;
+    transition: 0.15s;
+  }
+  .qnav-btn:hover { border-color: var(--primary); }
+  .qnav-btn.unanswered { border-style: dashed; color: #475569; }
+  .qnav-btn.answered { background: #dcfce7; border-color: #86efac; color: #14532d; }
+  .qnav-btn.current { box-shadow: 0 0 0 3px var(--gold); border-color: var(--gold); }
+  .qnav-btn.right { background: #dcfce7; border-color: #86efac; color: #14532d; }
+  .qnav-btn.wrong { background: #fee2e2; border-color: #fca5a5; color: #7f1d1d; }
+  .qnav-btn.skipped { background: #f1f5f9; border-style: dashed; color: #64748b; }
+  .pager {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 4px 0 18px;
+  }
+  .pager-mid { color: var(--muted); font-weight: bold; font-size: 0.95rem; }
+  .pager .btn { min-width: 130px; }
+  .warn-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15,23,42,0.55);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 300;
+  }
+  .warn-overlay.show { display: flex; }
+  .warn-card {
+    background: #fff;
+    border-radius: 16px;
+    border-top: 5px solid var(--gold);
+    width: 100%;
+    max-width: 560px;
+    padding: 22px;
+    box-shadow: 0 20px 45px rgba(0,0,0,0.3);
+  }
+  .warn-card h3 { color: #92400e; font-size: 1.15rem; margin-bottom: 8px; }
+  .warn-card p { color: var(--muted); font-size: 0.95rem; margin-bottom: 12px; }
+  .warn-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-bottom: 18px;
+    max-height: 45vh;
+    overflow-y: auto;
+  }
+  .warn-chip {
+    min-width: 46px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 1.5px solid #fdba74;
+    background: #fff7ed;
+    color: #9a3412;
+    font-weight: bold;
+    font-family: inherit;
+    font-size: 0.92rem;
+    cursor: pointer;
+  }
+  .warn-chip:hover { background: #ffedd5; }
+  .warn-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+  #resultSummary { scroll-margin-top: 84px; }
+  @media (max-width: 650px) {
+    .sticky-inner { padding: 6px 10px; gap: 6px; }
+    .sticky-inner .pill { padding: 5px 9px; font-size: 0.82rem; }
+    .sticky-inner .pill.timer { font-size: 0.9rem; }
+    .sticky-inner .btn-small { padding: 6px 10px; font-size: 0.8rem; }
+    .qnav-btn { width: 36px; height: 36px; font-size: 0.88rem; }
+    #overallProgress { display: none; }   /* الأرقام موجودة في شريط التقدم وشبكة الأسئلة */
+    .pager .btn { min-width: 0; flex: 1 1 auto; }
+    .warn-actions .btn { flex: 1 1 100%; }
+  }
+  /* أسئلة هذا الاختبار بالإنجليزية: كود الاختيارات يبدأ من اليسار */
+  .options-grid.code-opts .opt-code { direction: ltr; text-align: left; }
+  .q-title .q-text { unicode-bidi: isolate; }
+  .opt-code-wrap { width: 100%; direction: ltr; text-align: left; }
+  .opt-code-wrap .opt-code { display: block; width: 100%; text-align: left; }
+
+  .gate { position: fixed; inset: 0; background: rgba(18,55,42,.96); z-index: 9999; align-items: center; justify-content: center; padding: 16px; }
+  .gate-box { background: #fff; border-radius: 14px; padding: 24px; width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 12px; text-align: center; }
+  .gate-box input { padding: 12px; font-size: 1rem; border: 1.5px solid #cbd5e1; border-radius: 8px; font-family: inherit; }
+  /* هوامش أقل */
+  .container { margin: 6px auto; padding: 0 4px; max-width: 1200px; }
+  .q-card { padding: 9px 10px !important; margin-bottom: 8px; }
+  .opt-label { padding: 6px 8px !important; gap: 6px !important; }
+  .options-grid { gap: 6px !important; }
+  .nav-card, .student-bar { padding: 7px 8px !important; }
+  .out-box { margin-bottom: 6px; }
+  .controls-bar { padding: 8px 10px !important; margin-bottom: 10px; }
+  .pager { margin: 2px 0 10px; }
+  .sticky-inner { padding: 5px 6px; }
+  header { padding: 14px 10px; }
+  body { padding-bottom: 20px; }
+  .q-header { margin-bottom: 8px; }
+  .code-block { padding: 8px 10px; margin-bottom: 8px; }
+  .result-modal { padding: 14px; margin-bottom: 14px; }
+  .tabs { gap: 8px; margin-bottom: 12px; }
+  @media (min-width: 651px) {
+    .options-grid.code-opts.two-col { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  /* ===== نسخة v3: حروف الاختيارات على اليسار + محاذاة لليسار ===== */
+  .opt-label { direction: ltr; text-align: left; }
+  .opt-label .opt-letter { order: 2; min-width: 20px; text-align: left; }
+  .opt-label .opt-body { order: 3; text-align: left; }
+  /* v4: الدائرة على الشمال جنب حرف الاختيار */
+  .opt-label input[type="radio"] { order: 1; margin: 0; flex: 0 0 auto; }
+  .options-grid.code-opts .opt-body { text-align: left; }
+  /* ترتيب الأعمدة من الشمال لليمين: A شمال، B يمينه، C تحتهما */
+  .options-grid { direction: ltr; }
+  .options-grid.two-col { direction: ltr; }
+  @media (min-width: 651px) {
+    .options-grid.two-col { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  }
+  .opt-line { text-align: left; }
+  /* الهيدر بقى عنوان الامتحان بس، في النص */
+  .header-container { justify-content: center; }
+  .exam-meta { text-align: center; }
+  .q-text { font-weight: 800; font-size: 1.12rem; }
+  .q-text code, .code-block, .out-line,
+  .opt-body, .opt-body code, .opt-code, .opt-line { font-weight: 700; }
+  .code-block, .out-line, .opt-body, .opt-body code,
+  .opt-code, .opt-line { font-size: 1rem; }
+  /* صندوق إرسال النتيجة للمدرس */
+  .submit-box { margin-top: 14px; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--border);
+                background: #f8fafc; display: flex; align-items: center; justify-content: space-between;
+                gap: 12px; flex-wrap: wrap; }
+  .submit-box.ok  { background: var(--success-bg); border-color: #86efac; }
+  .submit-box.err { background: #fff7ed; border-color: #fdba74; }
+  .submit-status { font-size: .95rem; font-weight: 600; color: var(--muted); }
+  .submit-box.ok  .submit-status { color: var(--success); }
+  .submit-box.err .submit-status { color: #9a3412; }
+  .submit-box .btn { padding: 6px 16px; font-size: .88rem; }
+</style>
+</head>
+<body>
+
+<!-- ===== الهيدر: عنوان الامتحان وبياناته تُملأ من EXAM_CONFIG في السكربت ===== -->
+<header>
+  <div class="header-container">
+    <div class="exam-meta">
+      <h2 id="examTitle">الامتحان التفاعلي في JavaScript</h2>
+      <p id="examMetaLine1">3 فروع مستقلة × 0 سؤال اختيار من متعدد</p>
+      <p id="examMetaLine2">تصحيح فوري • تقرير تفصيلي</p>
+      <p id="examMetaLine3">مدة الامتحان: 60 دقيقة لكل طالب</p>
+    </div>
+  </div>
+</header>
+
+<!-- شريط ثابت أعلى الصفحة: الوقت والتقدم ظاهرين طول الامتحان حتى مع النزول لأسفل -->
+<div id="gate" class="gate" style="display:flex">
+  <div class="gate-box">
+    <h2>ابدأ الامتحان</h2>
+    <p>اكتب اسمك أولًا. سيبدأ الوقت بعد الضغط على «ابدأ».</p>
+    <input type="text" id="gateName" autocomplete="off" placeholder="اسم الطالب" onkeydown="if(event.key==='Enter')beginExam()">
+    <input type="text" id="gateClass" autocomplete="off" placeholder="الصف / الشعبة (اختياري)" onkeydown="if(event.key==='Enter')beginExam()">
+    <div id="gateErr" style="display:none;color:#b91c1c;font-size:.9rem">من فضلك اكتب اسمك للبدء.</div>
+    <button class="btn btn-primary" onclick="beginExam()">ابدأ</button>
+  </div>
+</div>
+<div class="sticky-bar" id="stickyBar" inert>
+  <div class="sticky-inner">
+    <div class="pill timer" id="timerBox">الوقت المتبقي: --:--</div>
+    <div class="pill" id="qPosPill">السؤال <span class="ltr-num">1 / 1</span></div>
+    <div class="pill" id="overallProgress">المجاب عنه: <span class="ltr-num">0 / 0</span></div>
+    <span class="sticky-spacer"></span>
+    <button class="btn btn-primary btn-small" id="gradeTopBtn" onclick="requestGrade()">تصحيح الامتحان</button>
+  </div>
+  <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+</div>
+
+<div class="container" inert>
+  <div class="student-bar">
+    <div class="student-inputs">
+      <input type="text" id="studentName" placeholder="اكتب اسم الطالب هنا..." oninput="saveMeta()">
+      <input type="text" id="studentClass" placeholder="الصف / الشعبة (مثال: 1 ث)" oninput="saveMeta()">
+    </div>
+  </div>
+
+  <div id="resultSummary" class="result-modal"></div>
+
+  <!-- شبكة أرقام الأسئلة: تنقلك لأي سؤال، وتبيّن المحلول من غير المحلول -->
+  <div class="nav-card">
+    <div class="nav-head">
+      <strong>تنقّل بين الأسئلة</strong>
+      <span class="nav-hint" id="navHint"></span>
+      <button class="btn btn-outline btn-small" id="nextUnansweredBtn" onclick="goNextUnanswered()">التالي غير المحلول</button>
+    </div>
+    <div class="q-nav" id="qNav"></div>
+  </div>
+
+  <!-- سؤال واحد بس بيظهر في المرة -->
+  <div id="questionsContainer"></div>
+
+  <div class="pager">
+    <button class="btn btn-outline" id="prevBtn" onclick="goPrev()">→ السابق</button>
+    <div class="pager-mid" id="pagerLabel"></div>
+    <button class="btn btn-primary" id="nextBtn" onclick="goNext()">التالي ←</button>
+  </div>
+
+  <div class="controls-bar">
+    <button class="btn btn-gold" id="gradeAllBtn" onclick="requestGrade()">تصحيح الامتحان كاملاً</button>
+    <button class="btn btn-danger" onclick="resetExam()">إعادة المحاولة</button>
+  </div>
+
+  <footer>
+    جميع الحقوق محفوظة &copy; 2026
+  </footer>
+</div>
+
+<!-- تنبيه قبل إعلان النتيجة: فيه أسئلة لسه من غير إجابة -->
+<div class="warn-overlay" id="warnOverlay" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="warnTitle">
+  <div class="warn-card">
+    <h3 id="warnTitle">فيه أسئلة لسه من غير إجابة</h3>
+    <p>قبل ما نعلن النتيجة، دي الأسئلة اللي لسه من غير إجابة. اضغط على رقم السؤال تروحله وتجاوبه، أو صحّح على أي حال لو خلصت.</p>
+    <div class="warn-chips" id="warnChips"></div>
+    <div class="warn-actions">
+      <button class="btn btn-outline" onclick="closeWarning()">رجوع للأسئلة</button>
+      <button class="btn btn-primary" onclick="reviewUnanswered()">راجع أول سؤال غير محلول</button>
+      <button class="btn btn-gold" onclick="gradeAnyway()">تصحيح على أي حال</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   ١) الإعدادات السريعة — عدّل من هنا فقط
+   ============================================================ */
+const EXAM_CONFIG = {
+  // ============================================================
+  //  رابط إرسال النتائج  ⬇️  الصق الرابط هنا بين علامتي التنصيص
+  //  شكله: "https://script.google.com/macros/s/AKfycb..../exec"
+  //  لو سايبه فاضي "" الامتحان بيشتغل عادي والنتيجة بتظهر للطالب بس ومش بتتبعت.
+  // ============================================================
+  resultUrl: "https://script.google.com/macros/s/AKfycbyQdMHGFZ7LATGmG1wpprY5jh6nxCAcFV6FOfXlip35AVhQZfyaSr3XMf3MGulFcyDw/exec",
+  // مدة الامتحان بالدقائق لكل طالب. غيّر الرقم ده بس (مثال: 45 أو 90).
+  // الوقت يبدأ أول ما الطالب يفتح الصفحة، ويفضل شغال حتى لو عمل تحديث للصفحة.
+  durationMinutes: 40,
+
+  teacherName: "اسم الأستاذ",
+  teacherTitle: "مدرس مادة JavaScript",
+  teacherNote: "بنك الأسئلة التفاعلي - مادة JavaScript",
+  teacherInitials: "JS",   // الحروف اللي تظهر لو مفيش صورة شخصية
+  examTitle: "الاختبار التجريبي Test 5 — JavaScript",
+  pointsPerQuestion: 5,        // درجة كل سؤال — المجموع = عدد الأسئلة × الدرجة   // غيّره لو عايز امتحان تاني مستقل على نفس المتصفح
+  autoGradeOnTimeUp: true      // تصحيح وقفل تلقائي عند انتهاء الوقت
+};
+
+/* ============================================================
+   ٢) الفروع (التبويبات) — الاسم والترتيب من هنا
+   ============================================================ */
+const SECTIONS = [
+  { key: "test1", label: "Test 5 — الاختبار التجريبي", sub: "20 سؤال اختيار من متعدد · 5 درجات لكل سؤال" }
+];
+
+/* ============================================================
+   ٣) بنك الأسئلة
+   ------------------------------------------------------------
+   كل سؤال شكله كده:
+
+   {
+     q: "نص السؤال",
+     code: "let x = 5;",            // اختياري: كود بيتعرض في مربع أسود
+     passage: "نص أو سياق",          // اختياري: مربع أصفر فوق السؤال
+     opts: ["اختيار 1", "اختيار 2", "اختيار 3", "اختيار 4"],
+     ans: 2                          // رقم الإجابة الصحيحة (يبدأ من 0)
+   }
+
+   - ans: 0 يعني أول اختيار، 1 يعني التاني، 2 يعني التالت، 3 يعني الرابع.
+   - عدد الاختيارات حر (2 أو 3 أو 4) والترقيم (أ / ب / ج / د) بيتظبط لوحده.
+   - عايز كود جوه الاختيار؟ اكتبه كده: "<code>console.log()</code>"
+   - عدد الأسئلة في كل فرع بيتحسب تلقائياً، فمش محتاج تعدّل أي أرقام تانية.
+   - الأسئلة الستة اللي تحت أمثلة تجريبية عشان الصفحة تشتغل فوراً — امسحها
+     وحط أسئلتك بنفس الشكل.
+   ============================================================ */
+const QUESTIONS = {
+  test1: [
+  {
+    "type": "code",
+    "q": "Select the program that outputs the following:",
+    "out": [
+      "120 yen",
+      "Discount applied.",
+      "90 yen"
+    ],
+    "opts": [
+      "let breadPrice = \"120 yen\";\n\nbreadPrice = \"90 yen\";\nconsole.log(breadPrice);\nconsole.log(\"Discount applied.\");\nconsole.log(breadPrice);",
+      "console.log(breadPrice);\nconsole.log(\"Discount applied.\");\nbreadPrice = \"90 yen\";\nconsole.log(breadPrice);\n\nlet breadPrice = \"120 yen\";",
+      "let breadPrice = \"120 yen\";\n\nconsole.log(breadPrice);\nconsole.log(\"Discount applied.\");\nbreadPrice = \"90 yen\";\nconsole.log(breadPrice);",
+      "breadPrice = \"90 yen\";\nconsole.log(breadPrice);\nconsole.log(\"Discount applied.\");\nconsole.log(breadPrice);\n\nlet breadPrice = \"120 yen\";"
+    ],
+    "ans": 2,
+    "why": "الشاشة لا تعرض إلا ما بداخل <code>console.log()</code>. البرنامج الصحيح يطبع «120 yen» أولا، ثم «Discount applied.»، ثم يغيّر قيمة المتغير إلى 90 فيطبع «90 yen». الاختيار 1 يغيّر القيمة قبل الطباعة الأولى، والاختياران 2 و4 يستخدمان المتغير قبل إعلانه بـ <code>let</code> فيحدث خطأ."
+  },
+  {
+    "type": "code",
+    "q": "Select the program that outputs the following:",
+    "out": [
+      "I turn 25 today."
+    ],
+    "opts": [
+      "if (today > myBirthday) {\n    console.log(\"I turn 25 today.\");\n}\nlet today = \"September 27\";\nlet myBirthday = \"September 27\";",
+      "let today = \"September 27\";\nlet myBirthday = \"September 27\";\n\nif (today == myBirthday) {\n    console.log(\"I turn 25 today.\");\n}",
+      "let today = \"September 27\";\nlet myBirthday = \"September 27\";\n\nif (today > myBirthday) {\n    console.log(\"I turn 25 today.\");\n}",
+      "if (today == myBirthday) {\n    console.log(\"I turn 25 today.\");\n}\nlet today = \"September 27\";\nlet myBirthday = \"September 27\";"
+    ],
+    "ans": 1,
+    "why": "المقارنة <code>today == myBirthday</code> صحيحة لأن القيمتين متساويتان، فيطبع السطر. أما <code>today &gt; myBirthday</code> فخطأ فلا يطبع شيئا، والاختياران 1 و4 يستخدمان المتغير قبل إعلانه بـ <code>let</code> فيحدث خطأ."
+  },
+  {
+    "type": "code",
+    "q": "Select the program that outputs the following:",
+    "out": [
+      "My name is Kumi.",
+      "Thank you for having me today."
+    ],
+    "opts": [
+      "console.log(\"My name is Kumi.\");\nconsole.log(\"Thank you for having me today.\");",
+      "\"My name is Kumi.\";\n\"Thank you for having me today.\";",
+      "(\"My name is Kumi.\")console.log;\n(\"Thank you for having me today.\")console.log;"
+    ],
+    "ans": 0,
+    "why": "الطباعة تحتاج <code>console.log()</code> حول النص. الاختيار 2 يكتب النص وحده فلا يطبع، والاختيار 3 يضع الدالة بعد النص وبلا أقواس فيحدث خطأ في الصياغة."
+  },
+  {
+    "type": "text",
+    "q": "Select the result that will be output when this program is executed",
+    "code": "console.log(\"Let’s do the math.\");\nconsole.log(8 + 2);",
+    "opts": [
+      "Let’s do the math.\n6",
+      "Let’s do the math.\n16",
+      "Let’s do the math.\n10",
+      "Let’s do the math.\n4"
+    ],
+    "ans": 2,
+    "why": "<code>8 + 2</code> يساوي 10، والسطر الأول يطبع كما هو. فلا 6 ولا 16 ولا 4."
+  },
+  {
+    "type": "code",
+    "q": "Select the program that outputs the following:",
+    "out": [
+      "Summer"
+    ],
+    "opts": [
+      "\"Summer\" = let season;\n\nconsole.log(season);",
+      "let season = \"Summer\";\n\nconsole.log(season);",
+      "let season \"Summer\";\n\nconsole.log(season);"
+    ],
+    "ans": 1,
+    "why": "إعلان المتغير يكتب بالترتيب: <code>let season = \"Summer\";</code>. الاختيار 1 مقلوب تماما، والاختيار 3 ينقصه <code>=</code>."
+  },
+  {
+    "type": "text",
+    "q": "Select the result that will be output when this program is executed",
+    "code": "let nextStation = \"Station A\";\n\nconsole.log(\"Next station:\");\nconsole.log(nextStation);\nnextStation = \"Station B\";\nconsole.log(\"Following station:\");\nconsole.log(nextStation);",
+    "opts": [
+      "Next station:\nStation A\nFollowing station:\nStation A",
+      "Next station:\nStation A\nFollowing station:\nStation B",
+      "Next station:\nStation A\nFollowing station:\nStation AStation B"
+    ],
+    "ans": 1,
+    "why": "يطبع «Next station:» ثم قيمة المتغير وهي «Station A»، ثم تتغير القيمة إلى «Station B» فيطبع «Following station:» ثم «Station B»."
+  },
+  {
+    "type": "code",
+    "q": "Select the program that outputs the following:",
+    "out": [
+      "Within loadable range."
+    ],
+    "opts": [
+      "let weight = 50;\nlet weightLimit = 100;\n\nif (weight >= weightLimit) {\n    console.log(\"Weight limit exceeded.\");\n} if {\n    console.log(\"Within loadable range.\");\n}",
+      "let weight 50;\nlet weightLimit 100;\n\nif (weight >= weightLimit) {\n    console.log(\"Weight limit exceeded.\");\n} if {\n    console.log(\"Within loadable range.\");\n}",
+      "let weight = 50;\nlet weightLimit = 100;\n\nif (weight >= weightLimit) {\n    console.log(\"Weight limit exceeded.\");\n} else {\n    console.log(\"Within loadable range.\");\n}",
+      "let weight 50;\nlet weightLimit 100;\n\nif (weight >= weightLimit) {\n    console.log(\"Weight limit exceeded.\");\n} else {\n    console.log(\"Within loadable range.\");\n}"
+    ],
+    "ans": 2,
+    "why": "الشرط <code>50 &gt;= 100</code> خطأ فينتقل إلى <code>else</code> ويطبع «Within loadable range.». الاختيار 1 يكتب <code>if</code> بلا شرط بين قوسين، والاختياران 2 و4 ينقصهما <code>=</code> عند الإعلان."
+  },
+  {
+    "type": "code",
+    "q": "Select the program that outputs the following:",
+    "out": [
+      "Turning on the heater."
+    ],
+    "opts": [
+      "let currentRoomTemperature = 14;\nlet heatingActivationTemperature = 16;\nlet coolingActivationTemperature = 30;\n\nelse (currentRoomTemperature > coolingActivationTemperature) {\n    console.log(\"Turning on the AC.\");\n} else if {\n    console.log(\"Turning on the heater.\");\n} else {\n    console.log(\"Comfortable temperature.\");\n}",
+      "let currentRoomTemperature = 14;\nlet heatingActivationTemperature = 16;\nlet coolingActivationTemperature = 30;\n\nif (currentRoomTemperature > coolingActivationTemperature) {\n    console.log(\"Turning on the AC.\");\n} else if {\n    console.log(\"Turning on the heater.\");\n} else {\n    console.log(\"Comfortable temperature.\");\n}",
+      "let currentRoomTemperature = 14;\nlet heatingActivationTemperature = 16;\nlet coolingActivationTemperature = 30;\n\nelse (currentRoomTemperature > coolingActivationTemperature) {\n    console.log('Turning on the AC.');\n} else if (currentRoomTemperature < heatingActivationTemperature) {\n    console.log('Turning on the heater.');\n} else {\n    console.log('Comfortable temperature.');\n}",
+      "let currentRoomTemperature = 14;\nlet heatingActivationTemperature = 16;\nlet coolingActivationTemperature = 30;\n\nif (currentRoomTemperature > coolingActivationTemperature) {\n    console.log('Turning on the AC.');\n} else if (currentRoomTemperature < heatingActivationTemperature) {\n    console.log('Turning on the heater.');\n} else {\n    console.log('Comfortable temperature.');\n}"
+    ],
+    "ans": 3,
+    "why": "الشرط الأول <code>14 &gt; 30</code> خطأ، والثاني <code>14 &lt; 16</code> صحيح فيطبع «Turning on the heater.». الشرط الثاني لازم يبدأ بـ <code>else if (شرط)</code>، والبرنامج لا يبدأ بـ <code>else</code>."
+  },
+  {
+    "type": "code",
+    "q": "Select the program that outputs the following:",
+    "out": [
+      "High",
+      "Stop"
+    ],
+    "opts": [
+      "let fanStatus = \"High\";\n\nconsole.log(fanStatus);\nfanStatus = \"Stop\";\nconsole.log(fanStatus);",
+      "let fanStatus = \"High\";\n\nfanStatus = \"Stop\";\nconsole.log(fanStatus);\nconsole.log(fanStatus);",
+      "let fanStatus = \"High\";\n\nconsole.log(fanStatus);\nconsole.log(fanStatus);\nfanStatus = \"Stop\";"
+    ],
+    "ans": 0,
+    "why": "يطبع القيمة «High» أولا، ثم تتغير إلى «Stop» فيطبعها. الاختيار 2 يغيّر القيمة قبل الطباعة الأولى، والاختيار 3 يطبع مرتين قبل التغيير."
+  },
+  {
+    "type": "code",
+    "q": "Select the program that outputs the following:",
+    "out": [
+      "Over capacity."
+    ],
+    "opts": [
+      "if (peopleNum > venueCapacity) {\n    console.log(\"Over capacity.\");\n} else if (peopleNum < venueCapacity) {\n    console.log(\"Everyone can enter.\");\n} else {\n    console.log(\"At full capacity.\");\n}\n\nlet peopleNum = 1200;\nlet venueCapacity = 1000;",
+      "let peopleNum = 1200;\nlet venueCapacity = 1000;\n\nif (peopleNum > venueCapacity) {\n    console.log(\"Over capacity.\");\n} else if (peopleNum < venueCapacity) {\n    console.log(\"Everyone can enter.\");\n} else {\n    console.log(\"At full capacity.\");\n}",
+      "let peopleNum = 1200;\nlet venueCapacity = 1000;\n\nif (peopleNum > venueCapacity) {\n    console.log(\"Over capacity.\");\n} else (peopleNum < venueCapacity) {\n    console.log(\"Everyone can enter.\");\n} else {\n    console.log(\"At full capacity.\");\n}",
+      "if (peopleNum > venueCapacity) {\n    console.log(\"Over capacity.\");\n} else (peopleNum < venueCapacity) {\n    console.log(\"Everyone can enter.\");\n} else {\n    console.log(\"At full capacity.\");\n}\n\nlet peopleNum = 1200;\nlet venueCapacity = 1000;"
+    ],
+    "ans": 1,
+    "why": "<code>1200 &gt; 1000</code> صحيح فيطبع «Over capacity.» ويتخطى الباقي. لازم إعلان المتغيرين قبل استخدامهما، و<code>else</code> لا يأخذ شرطا بعده، والصيغة الصحيحة <code>else if (شرط)</code>."
+  },
+  {
+    "type": "code",
+    "q": "Select the program that outputs the following:",
+    "out": [
+      "It’s sunny today."
+    ],
+    "opts": [
+      "console.log(\"It’s sunny today.\");",
+      "It’s sunny today.;"
+    ],
+    "ans": 0,
+    "why": "النص لازم يكون داخل <code>console.log(\"...\")</code>. الاختيار 2 نص عارٍ لا يطبع شيئا."
+  },
+  {
+    "type": "text",
+    "q": "Select the result that will be output when this program is executed",
+    "code": "let num1 = 7;\nlet num2 = 2;\n\nconsole.log(num1 * num2);\nconsole.log(num1 - num2);",
+    "opts": [
+      "9\n5",
+      "14\n5"
+    ],
+    "ans": 1,
+    "why": "<code>7 * 2 = 14</code> و<code>7 - 2 = 5</code>، كل واحد في سطر منفصل."
+  },
+  {
+    "type": "code",
+    "q": "Select the program that outputs the following:",
+    "out": [
+      "8"
+    ],
+    "opts": [
+      "let num = 9;\n\nnum = num - 1;\nconsole.log(num);",
+      "let num = 9;\n\nnum - 1 = num;\nconsole.log(num);"
+    ],
+    "ans": 0,
+    "why": "<code>num = num - 1</code> تضع 8 في المتغير فيطبع 8. أما <code>num - 1 = num</code> فليست إسنادا صحيحا لأن الطرف الأيسر ليس متغيرا."
+  },
+  {
+    "type": "code",
+    "q": "Select the program that outputs the following:",
+    "out": [
+      "Applying child discount."
+    ],
+    "opts": [
+      "let currentAge = 4;\nlet childAge = 6;\n\nif (currentAge <= childAge) {\n    console.log(\"Applying child discount.\");\n} else {\n    console.log(\"Standard fare.\");\n}",
+      "let currentAge = 4;\nlet childAge = 6;\n\nif (currentAge <= childAge) {\n    console.log(\"Applying child discount.\");\n} else (currentAge > childAge) {\n    console.log(\"Standard fare.\");\n}"
+    ],
+    "ans": 0,
+    "why": "<code>4 &lt;= 6</code> صحيح فيطبع «Applying child discount.». و<code>else</code> لا يأخذ شرطا بعده؛ لو أردت شرطا آخر فالصيغة <code>else if (شرط)</code>."
+  },
+  {
+    "type": "code",
+    "q": "Select the program that outputs the following:",
+    "out": [
+      "You’ll get point rewards."
+    ],
+    "opts": [
+      "let myPaymentMethod = \"Digital payment\";\nlet paymentMethodWithCampaign = \"Credit card\";\nlet paymentMethodWithRewardPoint = \"Digital payment\";\n\nif (myPaymentMethod == paymentMethodWithCampaign) {\n    console.log(\"You can join a special campaign.\");\n} if else (myPaymentMethod == paymentMethodWithRewardPoint) {\n    console.log(\"You’ll get point rewards.\");\n} else {\n    console.log(\"No special benefits.\");\n}",
+      "let myPaymentMethod = \"Digital payment\";\nlet paymentMethodWithCampaign = \"Credit card\";\nlet paymentMethodWithRewardPoint = \"Digital payment\";\n\nif (myPaymentMethod == paymentMethodWithCampaign) {\n    console.log(\"You can join a special campaign.. \");\n} else (myPaymentMethod == paymentMethodWithRewardPoint) {\n    console.log(\"You’ll get point rewards.\");\n} else {\n    console.log(\"No special benefits.\");\n}",
+      "let myPaymentMethod = \"Digital payment\";\nlet paymentMethodWithCampaign = \"Credit card\";\nlet paymentMethodWithRewardPoint = \"Digital payment\";\n\nif (myPaymentMethod == paymentMethodWithCampaign) {\n    console.log(\"You can join a special campaign.\");\n} else if (myPaymentMethod == paymentMethodWithRewardPoint) {\n    console.log(\"You’ll get point rewards.\");\n} else {\n    console.log(\"No special benefits.\");\n}"
+    ],
+    "ans": 2,
+    "why": "طريقة الدفع «Digital payment» لا تساوي «Credit card» فالشرط الأول خطأ، لكنها تساوي طريقة نقاط المكافآت فيطبع «You’ll get point rewards.». الشرط الثاني لازم يكون <code>else if (شرط)</code>، والاختيار 1 كتب <code>if else</code> بالعكس."
+  },
+  {
+    "type": "code",
+    "q": "Select the program that outputs the following:",
+    "out": [
+      "Few uses remaining."
+    ],
+    "opts": [
+      "let useCount = 10;\nlet limitUseCount = 12;\n\nif (useCount == limitUseCount) {\n    console.log(\"Usage limit reached.\");\n} else (useCount >= 8) {\n    console.log(\"Few uses remaining.\");\n}",
+      "let useCount > 10;\nlet limitUseCount > 12;\n\nif (useCount == limitUseCount) {\n    console.log(\"Usage limit reached.\");\n} else (useCount >= 8) {\n    console.log(\"Few uses remaining.\");\n}",
+      "let useCount > 10;\nlet limitUseCount > 12;\n\nif (useCount == limitUseCount) {\n    console.log(\"Usage limit reached.\");\n} else if (useCount >= 8) {\n    console.log(\"Few uses remaining.\");\n}",
+      "let useCount = 10;\nlet limitUseCount = 12;\n\nif (useCount == limitUseCount) {\n    console.log(\"Usage limit reached.\");\n} else if (useCount >= 8) {\n    console.log(\"Few uses remaining.\");\n}"
+    ],
+    "ans": 3,
+    "why": "<code>10 == 12</code> خطأ، ثم <code>10 &gt;= 8</code> صحيح فيطبع «Few uses remaining.». الإعلان يحتاج <code>=</code> لا <code>&gt;</code>، والشرط الثاني يحتاج <code>else if</code>."
+  },
+  {
+    "type": "code",
+    "q": "Select the program that outputs the following:",
+    "out": [
+      "Let’s dry laundry indoors."
+    ],
+    "opts": [
+      "let weather = \"Rain\";\nif (weather(\"Rain\")) {\n    console.log(\"Let’s dry laundry indoors.\");\n} else {\n    console.log(\"Let’s dry laundry in the sun.\");\n}",
+      "let weather = \"Rain\";\nif (weather < \"Rain\") {\n    console.log(\"Let’s dry laundry indoors.\");\n} else {\n    console.log(\"Let’s dry laundry in the sun.\");\n}",
+      "let weather = \"Rain\";\nif (weather \"Rain\") {\n    console.log(\"Let’s dry laundry indoors.\");\n} else {\n    console.log(\"Let’s dry laundry in the sun.\");\n}",
+      "let weather = \"Rain\";\nif (weather == \"Rain\") {\n    console.log(\"Let’s dry laundry indoors.\");\n} else {\n    console.log(\"Let’s dry laundry in the sun.\");\n}"
+    ],
+    "ans": 3,
+    "why": "<code>weather == \"Rain\"</code> صحيح فيطبع «Let’s dry laundry indoors.». أما <code>weather(\"Rain\")</code> فتحاول استدعاء المتغير كدالة، و<code>weather &lt; \"Rain\"</code> غير صحيح، والاختيار 3 ينقصه عامل المقارنة."
+  },
+  {
+    "type": "text",
+    "q": "Select the result that will be output when this program is executed",
+    "code": "let purchaseAmount = 2200;\nlet freeShippingAmount = 2000;\n\nif (purchaseAmount > freeShippingAmount) {\n    console.log(\"Shipping will be free.\");\n} else {\n    console.log(\"Shipping charges will apply.\");\n}",
+    "opts": [
+      "Shipping charges will apply.",
+      "Shipping will be free."
+    ],
+    "ans": 1,
+    "why": "<code>2200 &gt; 2000</code> صحيح فيطبع «Shipping will be free.» ويتخطى <code>else</code>."
+  },
+  {
+    "type": "code",
+    "q": "Select the program that outputs the following:",
+    "out": [
+      "Over budget."
+    ],
+    "opts": [
+      "let purchasePrice = 4000;\nlet additionalPurchasePrice = 2000;\nlet budget = 5000;\n\nif (purchasePrice > budget) {\n    console.log(\"Over budget.\");\n} else {\n    console.log(\"Within budget.\");\n}\npurchasePrice = purchasePrice + additionalPurchasePrice;",
+      "let purchasePrice = 4000;\nlet additionalPurchasePrice = 2000;\nlet budget = 5000;\n\npurchasePrice = purchasePrice + additionalPurchasePrice;\nif (purchasePrice > budget) {\n    console.log(\"Over budget.\");\n} else {\n    console.log(\"Within budget.\");\n}"
+    ],
+    "ans": 1,
+    "why": "المجموع <code>4000 + 2000 = 6000</code>، و<code>6000 &gt; 5000</code> صحيح فيطبع «Over budget.». في الاختيار 1 تمت المقارنة قبل إضافة السعر الإضافي فطبع «Within budget.»."
+  },
+  {
+    "type": "code",
+    "q": "Select the program that outputs the following:",
+    "out": [
+      "You don’t have enough money."
+    ],
+    "opts": [
+      "if (myWallet > bookPrice) {\n    console.log(\"You can buy the book.\");\n} else {\n    console.log(\"You don’t have enough money.\");\n}\n\nlet bookPrice = 1500;\nlet myWallet = 1000;",
+      "let bookPrice = 1500;\nlet myWallet = 1000;\n\nif (myWallet < bookPrice) {\n    console.log(\"You can buy the book.\");\n} else {\n    console.log(\"You don’t have enough money.\");\n}",
+      "if (myWallet < bookPrice) {\n    console.log(\"You can buy the book.\");\n} else {\n    console.log(\"You don’t have enough money.\");\n}\n\nlet bookPrice = 1500;\nlet myWallet = 1000;",
+      "let bookPrice = 1500;\nlet myWallet = 1000;\n\nif (myWallet > bookPrice) {\n    console.log(\"You can buy the book.\");\n} else {\n    console.log(\"You don’t have enough money.\");\n}"
+    ],
+    "ans": 3,
+    "why": "<code>1000 &gt; 1500</code> خطأ فينفذ <code>else</code> ويطبع «You don’t have enough money.». لازم إعلان المتغيرين قبل الشرط، والاختيار 2 عكس المقارنة."
+  }
+  ]
+};
+
+const LETTERS = ["A", "B", "C", "D", "E"];
+
+// أسئلة مطلوب فيها الاختيارين جنب بعض دايماً (أرقام الأسئلة كما تظهر للطالب)
+const TWO_COL_QUESTIONS = [1, 2, 3, 7, 9, 10, 13, 14, 16, 17];
+
+// "سؤال" للمفرد و"أسئلة" للجمع
+function qWord(n) { return n === 1 ? "سؤال" : "أسئلة"; }
+
+// كل فرع بياخد نسخة مستقلة (مش نفس المرجع) عشان إجابات فرع متتسربش لفرع تاني
+function emptyMap(make) {
+  const m = {};
+  SECTIONS.forEach(s => { m[s.key] = typeof make === "function" ? make() : make; });
+  return m;
+}
+
+function questionsOf(key) {
+  return Array.isArray(QUESTIONS[key]) ? QUESTIONS[key] : [];
+}
+
+const TOTAL = SECTIONS.reduce((sum, s) => sum + questionsOf(s.key).length, 0);
+// درجة كل سؤال والمجموع النهائي
+const PPQ = EXAM_CONFIG.pointsPerQuestion || 5;
+const MAX_SCORE = TOTAL * PPQ;
+
+const freshAttempt = () => ({
+  tab: SECTIONS[0].key,
+  cur: 0,           // رقم السؤال اللي ظاهر حالياً (يبدأ من 0)
+  answers: emptyMap(() => ({})),
+  graded: emptyMap(false),
+  name: "",
+  cls: "",
+  started: false,
+  deadline: null,   // لحظة انتهاء الوقت (milliseconds)
+  timeUp: false,
+  finished: false,
+  submitted: false,        // النتيجة اتبعتت خلاص (عشان ما تتبعتش مرتين)
+  attemptId: null,         // معرّف فريد للمحاولة (بيمنع تكرار الصف في الشيت)
+  lastPayload: null,       // آخر بيانات اتبعتت (للإعادة لو الإرسال فشل)
+  stoppedRemaining: null   // الوقت اللي المؤقت وقف عنده بعد التصحيح (بالثواني)
+});
+
+let state = freshAttempt();
+let ticker = null;
+
+function saveMeta() {
+  state.name = document.getElementById("studentName").value;
+  state.cls = document.getElementById("studentClass").value;
+}
+
+/* ============================================================
+   ٥) المؤقت التنازلي
+   ============================================================ */
+function remainingSeconds() {
+  if (!state.deadline) return EXAM_CONFIG.durationMinutes * 60;
+  return Math.max(0, Math.ceil((state.deadline - Date.now()) / 1000));
+}
+
+function formatTime(totalSec) {
+  const h = Math.floor(totalSec / 3600);
+  const m = Math.floor((totalSec % 3600) / 60);
+  const s = totalSec % 60;
+  const pad = n => String(n).padStart(2, "0");
+  return h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`;
+}
+
+function paintTimer(sec) {
+  const box = document.getElementById("timerBox");
+  box.classList.remove("stopped");
+  box.textContent = `الوقت المتبقي: ${formatTime(sec)}`;
+  document.title = `${formatTime(sec)} — ${EXAM_CONFIG.examTitle}`;
+  box.classList.toggle("warn", sec <= 300 && sec > 60);
+  box.classList.toggle("danger", sec <= 60);
+}
+
+// بعد التصحيح المؤقت بيقف خلاص: بنعرض الوقت اللي وقف عنده بشكل واضح
+function paintTimerStopped(sec, timeUp) {
+  const box = document.getElementById("timerBox");
+  if (!box) return;
+  box.classList.remove("warn", "danger");
+  box.classList.add("stopped");
+  box.textContent = timeUp
+    ? `انتهى الوقت: ${formatTime(sec)}`
+    : `توقف الوقت: ${formatTime(sec)}`;
+  document.title = timeUp
+    ? `انتهى الوقت — ${EXAM_CONFIG.examTitle}`
+    : `توقف الوقت: ${formatTime(sec)} — ${EXAM_CONFIG.examTitle}`;
+}
+
+function startTimer() {
+  if (ticker) clearInterval(ticker);
+  // لو الطالب صحّح خلاص، المؤقت مايشتغلش تاني
+  if (state.finished || state.timeUp) { paintTimerStopped(stoppedSeconds(), !!state.timeUp); return; }
+  const tick = () => {
+    const sec = remainingSeconds();
+    paintTimer(sec);
+    if (sec <= 0) {
+      stopTimer();
+      if (!allGraded() && EXAM_CONFIG.autoGradeOnTimeUp) endAttempt(true);
+      return;
+    }
+  };
+  tick();
+  ticker = setInterval(tick, 1000);
+}
+
+// الوقت المعروض وقت التوقف: اللحظة المحفوظة لو موجودة، وإلا المتبقي الحالي
+function stoppedSeconds() {
+  return (typeof state.stoppedRemaining === "number") ? state.stoppedRemaining : remainingSeconds();
+}
+
+function stopTimer() {
+  if (ticker) { clearInterval(ticker); ticker = null; }
+}
+
+function allGraded() {
+  return SECTIONS.every(s => state.graded[s.key]);
+}
+
+function endAttempt(timeUp) {
+  stopTimer();
+  // بنثبّت اللحظة اللي الوقت وقف عندها بعد التصحيح
+  state.stoppedRemaining = timeUp ? 0 : remainingSeconds();
+  paintTimerStopped(state.stoppedRemaining, !!timeUp);
+  closeWarning();
+  state.timeUp = !!timeUp;
+  state.finished = true;
+  SECTIONS.forEach(s => { state.graded[s.key] = true; });
+  document.getElementById("studentName").disabled = true;
+  document.getElementById("studentClass").disabled = true;
+  renderQuestion();
+  renderNav();
+  updateStats();
+  showSummary();
+  submitCurrentResult(!!timeUp);
+}
+
+/* ============================================================
+   ٦) الهيدر والتبويبات والإحصائيات
+   ============================================================ */
+function buildHeader() {
+  document.title = EXAM_CONFIG.examTitle;
+  // كارت الأستاذ اتشال من أعلى الصفحة، فبنكتب النصوص بس لو العناصر موجودة
+  [["teacherName", EXAM_CONFIG.teacherName],
+   ["teacherTitle", EXAM_CONFIG.teacherTitle],
+   ["teacherNote", EXAM_CONFIG.teacherNote]].forEach(function (pair) {
+    const el = document.getElementById(pair[0]);
+    if (el) el.textContent = pair[1];
+  });
+  document.getElementById("examTitle").textContent = EXAM_CONFIG.examTitle;
+  document.getElementById("examMetaLine1").textContent =
+    `Test 5 · ${TOTAL} ${qWord(TOTAL)} اختيار من متعدد · ${PPQ} درجات لكل سؤال`;
+  document.getElementById("examMetaLine2").textContent =
+    `المجموع ${TOTAL * PPQ} درجة · تصحيح فوري`;
+  document.getElementById("examMetaLine3").textContent =
+    `مدة الامتحان: ${EXAM_CONFIG.durationMinutes} دقيقة لكل طالب`;
+  // سطر «إعداد وتقديم» اتشال من آخر الصفحة (طلب المستخدم)، فالعنصر مش موجود
+  const footerTeacher = document.getElementById("footerTeacher");
+  if (footerTeacher) {
+    footerTeacher.textContent = `${EXAM_CONFIG.teacherName} — ${EXAM_CONFIG.teacherTitle}`;
+  }
+  document.getElementById("gradeAllBtn").textContent =
+    `تصحيح الامتحان كاملاً (${TOTAL} سؤال)`;
+  const initials = document.getElementById("teacherInitials");
+  if (initials && !initials.querySelector("img")) {
+    initials.textContent = EXAM_CONFIG.teacherInitials ||
+      EXAM_CONFIG.teacherName.trim().slice(0, 2) || "JS";
+  }
+}
+
+/* ============================================================
+   ٦) الإحصائيات والتنقل بين الأسئلة (سؤال واحد في المرة)
+   ============================================================ */
+function currentList() { return questionsOf(state.tab); }
+
+// «سؤال» للمفرد، «أسئلة» للجمع القليل، و«سؤالاً» من 11 لأي رقم أكبر
+function countWord(n) {
+  if (n === 1) return "سؤال";
+  if (n <= 10) return "أسئلة";
+  return "سؤالاً";
+}
+
+function clampCur() {
+  const n = currentList().length;
+  if (!n) { state.cur = 0; return; }
+  if (typeof state.cur !== "number" || isNaN(state.cur)) state.cur = 0;
+  state.cur = Math.max(0, Math.min(state.cur, n - 1));
+}
+
+function answeredCount() {
+  let total = 0;
+  SECTIONS.forEach(s => { total += Object.keys(state.answers[s.key] || {}).length; });
+  return total;
+}
+
+function unansweredIndexes() {
+  const out = [];
+  SECTIONS.forEach(s => {
+    questionsOf(s.key).forEach((item, idx) => {
+      if ((state.answers[s.key] || {})[idx] === undefined) out.push({ branch: s.key, idx: idx });
+    });
+  });
+  return out;
+}
+
+function updateStats() {
+  const answered = answeredCount();
+  const n = currentList().length;
+  const done = state.finished || state.timeUp;
+
+  document.getElementById("overallProgress").innerHTML =
+    `المجاب عنه: <span class="ltr-num">${answered} / ${TOTAL}</span>`;
+  document.getElementById("progressFill").style.width =
+    (TOTAL ? (answered / TOTAL) * 100 : 0) + "%";
+  document.getElementById("qPosPill").innerHTML = n
+    ? `السؤال <span class="ltr-num">${state.cur + 1} / ${n}</span>`
+    : "—";
+  document.getElementById("pagerLabel").innerHTML = n
+    ? `السؤال <span class="ltr-num">${state.cur + 1}</span> من <span class="ltr-num">${n}</span>`
+    : "";
+
+  const prev = document.getElementById("prevBtn");
+  const next = document.getElementById("nextBtn");
+  if (prev) prev.disabled = !n || state.cur <= 0;
+  if (next) next.disabled = !n || state.cur >= n - 1;
+
+  const jump = document.getElementById("nextUnansweredBtn");
+  if (jump) jump.disabled = done || unansweredIndexes().length === 0;
+
+  ["gradeTopBtn", "gradeAllBtn"].forEach(id => {
+    const b = document.getElementById(id);
+    if (b) b.disabled = done;
+  });
+}
+
+function renderNav() {
+  const list = currentList();
+  const graded = !!state.graded[state.tab];
+  const nav = document.getElementById("qNav");
+  nav.innerHTML = "";
+  list.forEach((item, idx) => {
+    const a = (state.answers[state.tab] || {})[idx];
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "qnav-btn";
+    btn.textContent = String(idx + 1);
+    if (graded) {
+      btn.classList.add(a === undefined ? "skipped" : (a === item.ans ? "right" : "wrong"));
+      btn.title = a === undefined ? "لم تُجب" : (a === item.ans ? "صحيحة" : "خاطئة");
+    } else {
+      btn.classList.add(a === undefined ? "unanswered" : "answered");
+      btn.title = a === undefined ? "غير محلول" : "تمت الإجابة";
+    }
+    if (idx === state.cur) btn.classList.add("current");
+    btn.addEventListener("click", () => goTo(idx));
+    nav.appendChild(btn);
+  });
+}
+
+function scrollToQuestions() {
+  const card = document.querySelector(".nav-card");
+  if (!card) return;
+  const top = card.getBoundingClientRect().top + window.pageYOffset - 90;
+  window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+}
+
+function goTo(idx, doScroll) {
+  const n = currentList().length;
+  if (!n) return;
+  state.cur = Math.max(0, Math.min(idx, n - 1));
+  renderQuestion();
+  renderNav();
+  updateStats();
+  if (doScroll !== false) scrollToQuestions();
+}
+
+function goPrev() { goTo(state.cur - 1); }
+function goNext() { goTo(state.cur + 1); }
+
+function goNextUnanswered() {
+  const list = currentList();
+  const un = [];
+  list.forEach((item, idx) => {
+    if ((state.answers[state.tab] || {})[idx] === undefined) un.push(idx);
+  });
+  if (!un.length) { flashHint("كل الأسئلة محلولة ✔"); return; }
+  const after = un.find(i => i > state.cur);
+  goTo(after !== undefined ? after : un[0]);
+}
+
+let hintTimer = null;
+function flashHint(msg) {
+  const el = document.getElementById("navHint");
+  if (!el) return;
+  el.textContent = msg;
+  el.style.opacity = "1";
+  if (hintTimer) clearTimeout(hintTimer);
+  hintTimer = setTimeout(() => { el.style.opacity = "0"; }, 2200);
+}
+
+function selectAnswer(branch, idx, optIdx) {
+  if (state.graded[branch] || state.timeUp || state.finished) return;
+  state.answers[branch] = state.answers[branch] || {};
+  state.answers[branch][idx] = optIdx;
+  renderQuestion();
+  renderNav();
+  updateStats();
+}
+
+/* ============================================================
+   ٧) عرض السؤال الحالي
+   ============================================================ */
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+function renderQuestion() {
+  const branch = state.tab;
+  const list = questionsOf(branch);
+  const container = document.getElementById("questionsContainer");
+
+  if (!list.length) {
+    container.innerHTML = `<div class="q-card" style="text-align:center; padding:30px; color:var(--muted);">لا توجد أسئلة في هذا الفرع.</div>`;
+    return;
+  }
+
+  clampCur();
+  const idx = state.cur;
+  const item = list[idx];
+  const isGraded = !!state.graded[branch];
+  const userAns = (state.answers[branch] || {})[idx];
+  const isAnswered = userAns !== undefined;
+  const isCorrect = isAnswered && userAns === item.ans;
+
+  let cardCls = "q-card";
+  if (isGraded) cardCls += isCorrect ? " correct-card" : " wrong-card";
+
+  // صندوق «الناتج المطلوب»
+  let outHtml = "";
+  if (Array.isArray(item.out) && item.out.length) {
+    outHtml = `<div class="out-box">
+        <div class="out-label">الناتج<br>المطلوب</div>
+        <div class="out-lines">${item.out.map(l => `<span class="out-line" dir="auto">${escapeHtml(l)}</span>`).join("")}</div>
+      </div>`;
+  }
+
+  const isCode = item.type !== "text";
+  const shortOpts = isCode && item.opts.length >= 2 && item.opts.every(o => { const L = String(o).split("\n"); return L.length <= 3 && L.every(l => l.length <= 36); });
+  // الأسئلة المحددة في TWO_COL_QUESTIONS بتظهر اختيارينها جنب بعض مهما كان طول الكود
+  const twoCol = shortOpts || TWO_COL_QUESTIONS.indexOf(idx + 1) !== -1;
+  let optsHtml = `<div class="options-grid${isCode ? " code-opts" : ""}${twoCol ? " two-col" : ""}">`;
+  item.opts.forEach((optText, oIdx) => {
+    let cls = "opt-label";
+    if (!isGraded && userAns === oIdx) cls += " selected";
+    if (isGraded) {
+      if (oIdx === item.ans) cls += " is-correct";
+      else if (userAns === oIdx && userAns !== item.ans) cls += " is-wrong";
+    }
+    const checked = userAns === oIdx ? "checked" : "";
+    const disabled = isGraded ? "disabled" : "";
+    const letter = LETTERS[oIdx] || (oIdx + 1);
+    const body = isCode
+      ? `<div class="opt-code-wrap" dir="ltr"><pre class="opt-code">${escapeHtml(optText)}</pre></div>`
+      : optText.split("\n").map(l => `<span class="opt-line" dir="auto">${escapeHtml(l)}</span>`).join("");
+    optsHtml += `
+      <label class="${cls}" data-idx="${idx}" data-opt="${oIdx}">
+        <input type="radio" name="q_${branch}_${idx}" ${checked} ${disabled}>
+        <span class="opt-letter"><strong>${letter}</strong></span>
+        <div class="opt-body">${body}</div>
+      </label>`;
+  });
+  optsHtml += "</div>";
+
+  let feedbackHtml = "";
+  let whyHtml = "";
+  if (isGraded) {
+    const correctLetter = LETTERS[item.ans] || (item.ans + 1);
+    if (!isAnswered) {
+      feedbackHtml = `<div class="feedback-line" style="color:var(--muted)">— لم تُجب عن هذا السؤال. الإجابة الصحيحة هي: (${correctLetter})</div>`;
+    } else if (isCorrect) {
+      feedbackHtml = `<div class="feedback-line" style="color:var(--success)">✔ أحسنت! إجابة صحيحة.</div>`;
+    } else {
+      feedbackHtml = `<div class="feedback-line" style="color:var(--danger)">✘ إجابة غير صحيحة — الإجابة الصحيحة هي: (${correctLetter})</div>`;
+    }
+    if (item.why) {
+      whyHtml = `<div class="why-box"><span class="why-title">لماذا:</span> <span class="why-text">${item.why}</span></div>`;
+    }
+  }
+
+  const codeHtml = item.code ? `<pre class="code-block">${escapeHtml(item.code)}</pre>` : "";
+
+  container.innerHTML = `
+    <div class="${cardCls}">
+      <div class="q-header">
+        <div class="q-title"><span class="q-num">س ${idx + 1}</span> <span class="q-text" dir="auto">${item.q}</span></div>
+      </div>
+      ${outHtml}
+      ${codeHtml}
+      ${optsHtml}
+      ${feedbackHtml}
+      ${whyHtml}
+    </div>`;
+
+  container.querySelectorAll(".opt-label").forEach(el => {
+    el.addEventListener("click", () => {
+      selectAnswer(branch, Number(el.dataset.idx), Number(el.dataset.opt));
+    });
+  });
+}
+
+/* ============================================================
+   ٨) التصحيح والنتيجة — مع تنبيه الأسئلة غير المحلولة
+   ============================================================ */
+function calcScore(branch) {
+  let score = 0;
+  questionsOf(branch).forEach((q, idx) => {
+    if ((state.answers[branch] || {})[idx] === q.ans) score++;
+  });
+  return score;
+}
+
+function requestGrade() {
+  if (state.timeUp || state.finished) return;
+  const missing = unansweredIndexes();
+  if (missing.length) { showWarning(missing); return; }
+  endAttempt(false);
+}
+
+function showWarning(missing) {
+  document.getElementById("warnTitle").textContent =
+    `فيه ${missing.length} ${countWord(missing.length)} لسه من غير إجابة`;
+  const chips = document.getElementById("warnChips");
+  chips.innerHTML = "";
+  missing.forEach(m => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "warn-chip";
+    b.textContent = "س " + (m.idx + 1);
+    b.addEventListener("click", () => { closeWarning(); goTo(m.idx); });
+    chips.appendChild(b);
+  });
+  const overlay = document.getElementById("warnOverlay");
+  overlay.classList.add("show");
+  overlay.setAttribute("aria-hidden", "false");
+}
+
+function closeWarning() {
+  const overlay = document.getElementById("warnOverlay");
+  if (!overlay) return;
+  overlay.classList.remove("show");
+  overlay.setAttribute("aria-hidden", "true");
+}
+
+function reviewUnanswered() {
+  closeWarning();
+  const missing = unansweredIndexes();
+  if (!missing.length) return;
+  goTo(missing[0].idx);
+}
+
+function gradeAnyway() {
+  closeWarning();
+  endAttempt(false);
+}
+
+function scoreCounts() {
+  let correct = 0, wrong = 0, skipped = 0;
+  SECTIONS.forEach(sec => {
+    questionsOf(sec.key).forEach((q, idx) => {
+      const a = (state.answers[sec.key] || {})[idx];
+      if (a === undefined) skipped++;
+      else if (a === q.ans) correct++;
+      else wrong++;
+    });
+  });
+  return { correct, wrong, skipped };
+}
+
+function showSummary() {
+  const c = scoreCounts();
+  const score = c.correct * PPQ;
+  const pct = MAX_SCORE ? ((score / MAX_SCORE) * 100).toFixed(1) : "0.0";
+  const stName = (state.name || "").trim() || "طالبنا العزيز";
+
+  let gradeLabel = "ممتاز";
+  if (pct < 50) gradeLabel = "يحتاج إلى مراجعة";
+  else if (pct < 65) gradeLabel = "مقبول";
+  else if (pct < 75) gradeLabel = "جيد";
+  else if (pct < 85) gradeLabel = "جيد جداً";
+
+  const banner = state.timeUp
+    ? `<div class="timeup-banner">⏱ انتهى وقت الامتحان — تم التصحيح والقفل تلقائياً.</div>`
+    : "";
+
+  const skippedBox = c.skipped
+    ? `<div class="score-box" style="background:#fff7ed; border-color:#fdba74;">
+         <h5>أسئلة غير محلولة</h5>
+         <div class="num" style="color:#9a3412;">${c.skipped}</div>
+       </div>`
+    : "";
+
+  const box = document.getElementById("resultSummary");
+  box.style.display = "block";
+  box.innerHTML = `
+    ${banner}
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+      <div>
+        <h3 style="color:var(--primary); font-size:1.3rem;">بطاقة نتيجة الطالب: ${stName} ${state.cls ? "(" + state.cls + ")" : ""}</h3>
+      </div>
+      <div style="background:var(--primary); color:#fff; padding:8px 18px; border-radius:10px; font-weight:bold; font-size:1.1rem;">
+        التقدير العام: ${gradeLabel} (${pct}%)
+      </div>
+    </div>
+    <div class="result-grid">
+      <div class="score-box" style="background:#f0fdf4; border-color:#86efac;">
+        <h5>عدد الإجابات الصحيحة</h5>
+        <div class="num" style="color:#166534;">${c.correct}</div>
+      </div>
+      <div class="score-box" style="background:#fef2f2; border-color:#fca5a5;">
+        <h5>عدد الإجابات الخاطئة</h5>
+        <div class="num" style="color:#b91c1c;">${c.wrong}</div>
+      </div>
+      ${skippedBox}
+      <div class="score-box" style="background:#fefce8; border-color:#fde047;">
+        <h5>الدرجة النهائية</h5>
+        <div class="num" style="color:#854d0e;">${score} / ${MAX_SCORE}</div>
+      </div>
+    </div>
+    <p style="color:var(--muted); margin-top:12px; font-size:0.92rem;">راجع كل سؤال من الشبكة اللي فوق — الأخضر صحيح والأحمر خاطئ، وكل سؤال بيظهر تحته الشرح.</p>`;
+  box.scrollIntoView({ behavior: "smooth" });
+}
+
+function resetExam() {
+  if (!confirm("هل تريد مسح جميع الإجابات وبدء محاولة جديدة؟ سيبدأ الوقت من أول جديد.")) return;
+  prepareAttempt();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function setGate(open) {
+  document.getElementById("gate").style.display = open ? "flex" : "none";
+  document.getElementById("stickyBar").inert = open;
+  document.querySelector(".container").inert = open;
+}
+
+function prepareAttempt() {
+  stopTimer();
+  state = freshAttempt();
+  const summary = document.getElementById("resultSummary");
+  summary.style.display = "none";
+  summary.replaceChildren();
+  for (const id of ["studentName", "studentClass", "gateName", "gateClass"]) {
+    const input = document.getElementById(id);
+    input.value = "";
+    input.disabled = false;
+  }
+  document.getElementById("gateErr").style.display = "none";
+  closeWarning();
+  clampCur();
+  renderQuestion();
+  renderNav();
+  updateStats();
+  const timer = document.getElementById("timerBox");
+  timer.classList.remove("stopped", "warn", "danger");
+  timer.textContent = "الوقت المتبقي: --:--";
+  document.title = EXAM_CONFIG.examTitle;
+  setGate(true);
+  document.getElementById("gateName").focus();
+}
+
+/* ============================================================
+   ١٠) إرسال النتيجة للمدرس (Google Apps Script + Google Sheet)
+   ------------------------------------------------------------
+   كل اللي محتاجه: رابط الـ Web App في EXAM_CONFIG.resultUrl فوق.
+   لو الرابط فاضي، الصفحة بتشتغل عادي والنتيجة بتظهر للطالب بس.
+   ============================================================ */
+const RESULT_STORE_KEY = "js_exam_pending_v9";
+
+function isResultUrlReady() {
+  const u = String(EXAM_CONFIG.resultUrl || "").trim();
+  if (!/^https?:\/\/\S+$/i.test(u)) return false;
+  if (/PASTE|ضع_الرابط|YOUR_/i.test(u)) return false;
+  return true;
+}
+
+function makeAttemptId() {
+  try { if (window.crypto && crypto.randomUUID) return crypto.randomUUID(); } catch (e) {}
+  return "att-" + Date.now() + "-" + Math.random().toString(36).slice(2, 10);
+}
+
+function pad2(n) { return String(n).padStart(2, "0"); }
+
+// كل البيانات اللي بتوصل للمدرس: الاسم، الصف، الصح، الغلط، غير المجاب، الدرجة، الوقت، التوقيت
+function buildResultPayload(timeUp) {
+  const c = scoreCounts();
+  const score = c.correct * PPQ;
+  const totalSec = EXAM_CONFIG.durationMinutes * 60;
+  const usedSec = Math.max(0, Math.min(totalSec, totalSec - stoppedSeconds()));
+  const now = new Date();
+  return {
+    id: state.attemptId || makeAttemptId(),
+    name: String(state.name || "").trim(),
+    cls: String(state.cls || "").trim(),
+    correct: c.correct,
+    wrong: c.wrong,
+    unanswered: c.skipped,
+    score: score,
+    maxScore: MAX_SCORE,
+    percent: MAX_SCORE ? Number(((score / MAX_SCORE) * 100).toFixed(1)) : 0,
+    timeUsed: pad2(Math.floor(usedSec / 60)) + ":" + pad2(usedSec % 60),
+    timeUsedSeconds: usedSec,
+    timeUp: !!timeUp,
+    exam: EXAM_CONFIG.examTitle,
+    submittedAt: now.toISOString(),
+    submittedAtLocal: now.getFullYear() + "-" + pad2(now.getMonth() + 1) + "-" + pad2(now.getDate()) +
+                      " " + pad2(now.getHours()) + ":" + pad2(now.getMinutes()) + ":" + pad2(now.getSeconds()),
+    timezone: (Intl.DateTimeFormat().resolvedOptions().timeZone || ""),
+    answers: JSON.stringify(state.answers)
+  };
+}
+
+/* ---- طابور محلي: لو الإرسال فشل، النتيجة بتتحفظ وتبعت لوحدها بعدين ---- */
+function readQueue() {
+  try { return JSON.parse(localStorage.getItem(RESULT_STORE_KEY) || "[]") || []; } catch (e) { return []; }
+}
+function writeQueue(list) {
+  try { localStorage.setItem(RESULT_STORE_KEY, JSON.stringify(list)); } catch (e) {}
+}
+function enqueue(p) { const q = readQueue().filter(x => x.id !== p.id); q.push(p); writeQueue(q); }
+function dequeue(id) { writeQueue(readQueue().filter(x => x.id !== id)); }
+
+// الإرسال نفسه: POST بصيغة no-cors (Apps Script مابيرجعش CORS headers)
+async function postResult(p) {
+  try {
+    await fetch(String(EXAM_CONFIG.resultUrl).trim(), {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(p),
+      keepalive: true
+    });
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+function submitBoxEl() {
+  let box = document.getElementById("submitBox");
+  if (box) return box;
+  const host = document.getElementById("resultSummary");
+  if (!host) return null;
+  box = document.createElement("div");
+  box.id = "submitBox";
+  box.className = "submit-box";
+  box.innerHTML = '<div class="submit-status" id="submitStatus"></div>' +
+    '<button type="button" class="btn btn-primary" id="retrySubmitBtn" style="display:none">إعادة المحاولة</button>';
+  host.appendChild(box);
+  box.querySelector("#retrySubmitBtn").addEventListener("click", retrySubmit);
+  return box;
+}
+
+function setSubmitBox(kind, msg, showRetry) {
+  const box = submitBoxEl();
+  if (!box) return;
+  box.className = "submit-box" + (kind === "ok" ? " ok" : kind === "err" ? " err" : "");
+  box.querySelector("#submitStatus").textContent = msg;
+  box.querySelector("#retrySubmitBtn").style.display = showRetry ? "inline-block" : "none";
+}
+
+async function sendPayload(p) {
+  enqueue(p);
+  setSubmitBox("wait", "جارٍ إرسال نتيجتك إلى المدرس...");
+  const ok = await postResult(p);
+  if (ok) {
+    dequeue(p.id);
+    setSubmitBox("ok", "✔ تم إرسال نتيجتك إلى المدرس بنجاح. تقدر تقفل الصفحة دلوقتي.", false);
+  } else {
+    setSubmitBox("err", "تعذّر إرسال النتيجة (غالباً مفيش إنترنت). نتيجتك محفوظة على الصفحة — اتأكد من الاتصال واضغط «إعادة المحاولة».", true);
+  }
+  return ok;
+}
+
+function submitCurrentResult(timeUp) {
+  if (!state.attemptId) state.attemptId = makeAttemptId();
+  if (state.submitted) return;
+  state.submitted = true;
+  state.lastPayload = buildResultPayload(timeUp);
+  if (!isResultUrlReady()) {
+    setSubmitBox("info", "إرسال النتائج غير مُفعّل في هذه النسخة — نتيجتك ظاهرة لك فوق.", false);
+    return;
+  }
+  sendPayload(state.lastPayload);
+}
+
+function retrySubmit() {
+  const p = state.lastPayload;
+  if (!p) return;
+  if (!isResultUrlReady()) { setSubmitBox("info", "إرسال النتائج غير مُفعّل في هذه النسخة.", false); return; }
+  sendPayload(p);
+}
+
+// محاولات قديمة اتأجل إرسالها (الطالب قفل الصفحة قبل ما الإنترنت يرجع)
+function flushPendingResults() {
+  if (!isResultUrlReady()) return;
+  const q = readQueue();
+  q.forEach(function (p) {
+    if (state.attemptId && p.id === state.attemptId) return;
+    postResult(p).then(function (ok) { if (ok) dequeue(p.id); });
+  });
+}
+
+/* ============================================================
+   ٩) التشغيل
+   ============================================================ */
+function beginExam() {
+  if (state.started) return;
+  const nm = document.getElementById("gateName").value.trim();
+  if (!nm) { document.getElementById("gateErr").style.display = "block"; document.getElementById("gateName").focus(); return; }
+  state.name = nm;
+  state.cls = document.getElementById("gateClass").value.trim();
+  state.started = true;
+  state.attemptId = makeAttemptId();
+  state.deadline = Date.now() + EXAM_CONFIG.durationMinutes * 60 * 1000;
+  document.getElementById("studentName").value = state.name;
+  document.getElementById("studentClass").value = state.cls;
+  setGate(false);
+  startTimer();
+}
+buildHeader();
+prepareAttempt();
+flushPendingResults();
+window.addEventListener("pageshow", event => {
+  if (event.persisted) prepareAttempt();
+});
+</script>
+</body>
+</html>
